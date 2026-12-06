@@ -1,7 +1,7 @@
 import gr.ihu.restaurant.util.HibernateUtil;
 import org.hibernate.Session;
 
-public class TestConnection {
+public class Test {
     public static void main(String[] args) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             System.out.println("Connection established!");
