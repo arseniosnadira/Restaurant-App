@@ -7,51 +7,51 @@ public class RestaurantTable {
     @Id
     @Column(name = "table_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer table_id;
+    private Integer tableId;
 
     @Column(name = "capacity", nullable = false)
-    private Integer capacity;
+    private Integer tableCapacity;
 
     @Column(name = "category", nullable = false)
-    private String category;
+    private String tableCategory;
     public RestaurantTable() {
     }
 
-    public RestaurantTable(Integer id, Integer capacity, String category) {
-        table_id = id;
-        this.capacity = capacity;
-        this.category = category;
+    public RestaurantTable(Integer id, Integer tableCapacity, String tableCategory) {
+        tableId = id;
+        this.tableCapacity = tableCapacity;
+        this.tableCategory = tableCategory;
     }
 
-    public void setTable_id(Integer table_id) {
-        this.table_id = table_id;
+    public void setTableId(Integer tableId) {
+        this.tableId = tableId;
     }
 
-    public void setCapacity(Integer capacity) {
-        this.capacity = capacity;
+    public void setTableCapacity(Integer tableCapacity) {
+        this.tableCapacity = tableCapacity;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
+    public void setTableCategory(String tableCategory) {
+        this.tableCategory = tableCategory;
     }
 
-    public Integer getTable_id() {
-        return table_id;
+    public Integer getTableId() {
+        return tableId;
     }
 
-    public Integer getCapacity() {
-        return capacity;
+    public Integer getTableCapacity() {
+        return tableCapacity;
     }
 
-    public String getCategory() {
-        return category;
+    public String getTableCategory() {
+        return tableCategory;
     }
 
     @Override
     public String toString() {
         return "-----TABLE DETAILS-----" +
-                "\nTable id: " + table_id +
-                "\nCapacity: " + capacity +
-                "\nCategory: " + category;
+                "\nTable id: " + tableId +
+                "\nCapacity: " + tableCapacity +
+                "\nCategory: " + tableCategory;
     }
 }

@@ -67,8 +67,8 @@ public class Reservation {
     public String toString() {
         return "-----RESERVATION DETAILS-----" +
                 "\nReservation id: " + reservationId +
-                "\nCustomer id: " + (customer != null ? customer.getCustomer_id() : null)+
-                "\nTable id: " + (table != null ? table.getTable_id() : null) +
+                "\nCustomer id: " + (customer != null ? customer.getCustomerId() : null)+
+                "\nTable id: " + (table != null ? table.getTableId() : null) +
                 "\nDate & Time: " + resDatetime;
     }
 }

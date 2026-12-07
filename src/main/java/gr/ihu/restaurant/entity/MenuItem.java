@@ -1,6 +1,8 @@
 package gr.ihu.restaurant.entity;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 
 @Entity
 @Table(name = "menu_items")
@@ -14,10 +16,10 @@ public class MenuItem {
     private String item;
 
     @Column(name = "category", nullable = false)
-    private String category;
+    private String itemCategory;
 
     @Column(name = "unit_price", nullable = false)
-    private Double price;
+    private BigDecimal price;
 
     @Column(name = "stock_quantity", nullable = false)
     private Integer stock;
@@ -25,10 +27,10 @@ public class MenuItem {
     public MenuItem() {
     }
 
-    public MenuItem(Integer menuId, String item, String category, Double price, Integer stock) {
+    public MenuItem(Integer menuId, String item, String itemCategory, BigDecimal price, Integer stock) {
         this.menuId = menuId;
         this.item = item;
-        this.category = category;
+        this.itemCategory = itemCategory;
         this.price = price;
         this.stock = stock;
     }
@@ -49,20 +51,20 @@ public class MenuItem {
         this.stock = stock;
     }
 
-    public Double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 
-    public String getCategory() {
-        return category;
+    public String getItemCategory() {
+        return itemCategory;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
+    public void setItemCategory(String itemCategory) {
+        this.itemCategory = itemCategory;
     }
 
     public String getItem() {
@@ -78,7 +80,7 @@ public class MenuItem {
         return "-----ITEM DETAILS-----" +
                 "\nItem id: " + menuId +
                 "\nItem name: " + item +
-                "\nCategory: " + category +
+                "\nCategory: " + itemCategory +
                 "\nPrice: " + price +
                 "\nStock: " + stock;
     }

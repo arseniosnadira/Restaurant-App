@@ -7,64 +7,64 @@ public class Customer {
     @Id
     @Column(name = "customer_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer customer_id;
+    private Integer customerId;
 
     @Column(name = "full_name", nullable = false)
-    private String full_name;
+    private String fullName;
 
     @Column(name = "phone", nullable = false)
-    private String phone;
+    private String cellphone;
 
     @Column(name = "email")
-    private String email;
+    private String eMail;
 
     public Customer(){}
 
-    public Customer(Integer id, String name, String phone, String email){
-        customer_id = id;
-        full_name = name;
-        this.phone = phone;
-        this.email = email;
+    public Customer(Integer id, String name, String cellphone, String eMail){
+        customerId = id;
+        fullName = name;
+        this.cellphone = cellphone;
+        this.eMail = eMail;
     }
 
-    public Integer getCustomer_id() {
-        return customer_id;
+    public Integer getCustomerId() {
+        return customerId;
     }
 
-    public String getFull_name() {
-        return full_name;
+    public String getFullName() {
+        return fullName;
     }
 
-    public String getEmail() {
-        return email;
+    public String geteMail() {
+        return eMail;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getCellphone() {
+        return cellphone;
     }
 
-    public void setCustomer_id(Integer customer_id) {
-        this.customer_id = customer_id;
+    public void setCustomerId(Integer customerId) {
+        this.customerId = customerId;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void seteMail(String eMail) {
+        this.eMail = eMail;
     }
 
-    public void setFull_name(String full_name) {
-        this.full_name = full_name;
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
+    public void setCellphone(String cellphone) {
+        this.cellphone = cellphone;
     }
 
     @Override
     public String toString() {
         return "-----CUSTOMER DETAILS-----" +
-                "\nCustomer id: " + customer_id +
-                "\nFull name: " + full_name +
-                "\nPhone: " + phone +
-                "\nEmail: " + email;
+                "\nCustomer id: " + customerId +
+                "\nFull name: " + fullName +
+                "\nPhone: " + cellphone +
+                "\nEmail: " + eMail;
     }
 }

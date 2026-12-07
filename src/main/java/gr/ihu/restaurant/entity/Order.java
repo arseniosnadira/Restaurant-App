@@ -1,5 +1,7 @@
 package gr.ihu.restaurant.entity;
 import jakarta.persistence.*;
+
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 
 @Entity
@@ -15,7 +17,7 @@ public class Order {
     private Reservation reservation;
 
     @Column(name = "total_amount", nullable = false)
-    private Double total;
+    private BigDecimal total;
 
     @Column(name = "order_time", nullable = false)
     private Timestamp orderDatetime;
@@ -24,7 +26,7 @@ public class Order {
     public Order() {
     }
     
-    public Order(Integer orderId, Reservation reservation, Double total, Timestamp orderDatetime) {
+    public Order(Integer orderId, Reservation reservation, BigDecimal total, Timestamp orderDatetime) {
         this.orderId = orderId;
         this.reservation = reservation;
         this.total = total;
@@ -39,7 +41,7 @@ public class Order {
         this.reservation = reservation;
     }
 
-    public void setTotal(Double total) {
+    public void setTotal(BigDecimal total) {
         this.total = total;
     }
 
@@ -55,7 +57,7 @@ public class Order {
         return reservation;
     }
 
-    public Double getTotal() {
+    public BigDecimal getTotal() {
         return total;
     }
 

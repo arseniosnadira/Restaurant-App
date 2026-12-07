@@ -2,6 +2,8 @@ package gr.ihu.restaurant.entity;
 import gr.ihu.restaurant.compositeKeyForOrders.OrderItemsId;
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "order_items")
 public class OrderItems {
@@ -10,30 +12,30 @@ public class OrderItems {
     private OrderItemsId id;
 
     @ManyToOne
-    @MapsId("order_id")
+    @MapsId("orderId")
     @JoinColumn(name = "order_id")
     private Order order;
 
     @ManyToOne
-    @MapsId("menu_id")
+    @MapsId("menuId")
     @JoinColumn(name = "menu_id")
     private MenuItem item;
 
     @Column(name = "quantity")
-    private Integer quantity;
+    private Integer itemQuantity;
 
     @Column(name = "subtotal")
-    private Double subtotal;
+    private BigDecimal itemSubtotal;
 
     public OrderItems() {
     }
 
-    public OrderItems(Order order, MenuItem item, Integer quantity, Double subtotal) {
+    public OrderItems(Order order, MenuItem item, Integer itemQuantity, BigDecimal itemSubtotal) {
         this.id = new OrderItemsId(order.getOrderId(), item.getMenuId());
         this.order = order;
         this.item = item;
-        this.quantity = quantity;
-        this.subtotal = subtotal;
+        this.itemQuantity = itemQuantity;
+        this.itemSubtotal = itemSubtotal;
     }
 
     public OrderItemsId getId() {
@@ -44,20 +46,20 @@ public class OrderItems {
         this.id = id;
     }
 
-    public Double getSubtotal() {
-        return subtotal;
+    public BigDecimal getItemSubtotal() {
+        return itemSubtotal;
     }
 
-    public void setSubtotal(Double subtotal) {
-        this.subtotal = subtotal;
+    public void setItemSubtotal(BigDecimal itemSubtotal) {
+        this.itemSubtotal = itemSubtotal;
     }
 
-    public Integer getQuantity() {
-        return quantity;
+    public Integer getItemQuantity() {
+        return itemQuantity;
     }
 
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
+    public void setItemQuantity(Integer itemQuantity) {
+        this.itemQuantity = itemQuantity;
     }
 
     public MenuItem getItem() {
@@ -81,7 +83,7 @@ public class OrderItems {
         return "-----ORDERED ITEM DETAILS-----" +
                 "\nOrder id: " + order.getOrderId() +
                 "\nItem id: " + item.getMenuId() +
-                "\nQuantity: " + quantity +
-                "\nSubtotal: " + subtotal;
+                "\nQuantity: " + itemQuantity +
+                "\nSubtotal: " + itemSubtotal;
     }
 }

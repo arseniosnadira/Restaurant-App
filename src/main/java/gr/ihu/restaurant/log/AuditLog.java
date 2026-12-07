@@ -8,58 +8,58 @@ public class AuditLog {
     @Id
     @Column(name = "log_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer log_id;
+    private Integer logId;
 
     @Column(name = "table_name", nullable = false)
-    private String table_name;
+    private String tableName;
 
     @Column(name = "action_type", nullable = false)
     private String action;
 
     @Column(name = "record_id")
-    private Integer record_id;
+    private Integer recordId;
 
     @Column(name = "changed_by", nullable = false)
     private String user;
 
     @Column(name = "changed_at", nullable = false)
-    private Timestamp change_time;
+    private Timestamp changeTime;
 
     public AuditLog() {
     }
 
-    public Integer getLog_id() {
-        return log_id;
+    public Integer getLogId() {
+        return logId;
     }
 
-    public Integer getRecord_id() {
-        return record_id;
+    public Integer getRecordId() {
+        return recordId;
     }
 
     public String getAction() {
         return action;
     }
 
-    public String getTable_name() {
-        return table_name;
+    public String getTableName() {
+        return tableName;
     }
 
     public String getUser() {
         return user;
     }
 
-    public Timestamp getChange_time() {
-        return change_time;
+    public Timestamp getChangeTime() {
+        return changeTime;
     }
 
     @Override
     public String toString() {
         return "-----AUDIT LOG DETAILS-----" +
-                "\nLog id: " + log_id +
-                "\nTable name: " + table_name +
+                "\nLog id: " + logId +
+                "\nTable name: " + tableName +
                 "\nAction type: " + action +
-                "\nRecord id: " + record_id +
+                "\nRecord id: " + recordId +
                 "\nChanged by: " + user +
-                "\nTime: " + change_time;
+                "\nTime: " + changeTime;
     }
 }
