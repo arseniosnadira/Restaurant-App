@@ -2,6 +2,9 @@ package gr.ihu.restaurant.dao;
 
 import gr.ihu.restaurant.entity.Customer;
 import gr.ihu.restaurant.entity.Reservation;
+import gr.ihu.restaurant.entity.RestaurantTable;
+import jakarta.persistence.ParameterMode;
+import jakarta.persistence.StoredProcedureQuery;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
@@ -48,5 +51,27 @@ public class ReservationDAO {
             }
             e.printStackTrace();
         }
+    }
+
+    public void cancelReservation(Integer id){
+        // Για το gui μάλλον θέλει άλλη παράμετρο
+        Session session = sessionFactory.openSession();
+        Transaction tx = null;
+        try {
+            tx = session.beginTransaction();
+            String outputMessage= session.createQuery("SELECT cancel_a_reservation(:res)", String.class).
+                    setParameter("res", id).
+                    getSingleResult();
+            System.out.println(outputMessage);
+            tx.commit();
+        } catch (Exception e) {
+            if(tx != null){
+                tx.rollback();
+            }
+            throw e;
+        } finally {
+            session.close();
+        }
+
     }
 }

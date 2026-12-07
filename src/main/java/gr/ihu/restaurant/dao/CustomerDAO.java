@@ -25,6 +25,7 @@ public class CustomerDAO {
                 tx.rollback();
             }
             e.printStackTrace();
+            throw e;
         }
     }
 

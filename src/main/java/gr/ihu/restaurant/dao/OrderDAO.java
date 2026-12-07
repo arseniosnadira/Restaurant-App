@@ -29,6 +29,7 @@ public class OrderDAO {
                 tx.rollback();
             }
             e.printStackTrace();
+            throw e; //TO inform GUI
         }
     }
 

@@ -18,6 +18,7 @@ public class InsertionDAO {
                 tx.rollback();
             }
             e.printStackTrace();
+            throw e;
         }
     }
 }
