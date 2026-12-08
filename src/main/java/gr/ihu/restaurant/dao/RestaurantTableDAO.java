@@ -14,20 +14,20 @@ public class RestaurantTableDAO {
         this.sessionFactory = sessionFactory;
     }
 
-    public void printTables(){
-        // Για το gui μάλλον θέλει άλλη παράμετρο
+    public List<RestaurantTable> printTables(){
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
             List<RestaurantTable> tables = session.createQuery("FROM RestaurantTable", RestaurantTable.class).
                     getResultList();
             tx.commit();
-            tables.forEach(System.out::println);
+            return tables;
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
             }
             e.printStackTrace();
+            return List.of();
         }
     }
 

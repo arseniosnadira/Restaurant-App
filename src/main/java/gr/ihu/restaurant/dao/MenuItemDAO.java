@@ -14,25 +14,24 @@ public class MenuItemDAO {
         this.sessionFactory = sessionFactory;
     }
 
-    public void printMenu(){
-        // Για το gui μάλλον θέλει άλλη παράμετρο
+    public List<MenuItem> printMenu(){
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
             List<MenuItem> menu = session.createQuery("FROM MenuItem", MenuItem.class).
                     getResultList();
             tx.commit();
-            menu.forEach(System.out::println);
+            return menu;
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
             }
             e.printStackTrace();
+            return List.of();
         }
     }
 
-    public void filteredMenuByCategory(String category){
-        // Για το gui μάλλον θέλει άλλη παράμετρο
+    public List<MenuItem> filteredMenuByCategory(String category){
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
@@ -40,12 +39,13 @@ public class MenuItemDAO {
                     setParameter("dishCategory", category).
                     getResultList();
             tx.commit();
-            menu.forEach(System.out::println);
+            return menu;
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
             }
             e.printStackTrace();
+            return List.of();
         }
     }
 

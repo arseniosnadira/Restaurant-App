@@ -7,13 +7,13 @@ import org.hibernate.SessionFactory;
 
 public class Test {
     public static void main(String[] args)  {
-        SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
+        /*SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
         try (Session session = sessionFactory.openSession()) {
             System.out.println("Connection established!");
         } catch (Exception e) {
             System.out.println("Connection failed.");
         }
-        /*ReservationDAO demo1 = new ReservationDAO(sessionFactory);
+        ReservationDAO demo1 = new ReservationDAO(sessionFactory);
         demo1.cancelReservation(100);
         OrderItemsDAO demo2 = new OrderItemsDAO(sessionFactory);
         demo2.orderItem(1,2, 100);*/
@@ -35,7 +35,7 @@ public class Test {
         } catch (Exception e) {
             System.out.println("Connection failed.");
         }*/
-        Thread t1 = new Thread(new ConcurrencyDemo(5, 1, 1, 500));
+        /*Thread t1 = new Thread(new ConcurrencyDemo(5, 1, 1, 500));
         Thread t2 = new Thread(new ConcurrencyDemo(6, 1, 1, 2000));
 
         t1.start();
@@ -46,6 +46,6 @@ public class Test {
             t2.join();
         } catch (InterruptedException e) {
             e.printStackTrace();
-        }
+        }*/
     }
 }

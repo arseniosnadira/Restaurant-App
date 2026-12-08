@@ -19,7 +19,6 @@ public class ReservationDAO {
     }
 
     public void insertReservation(Reservation r){
-        //InsertionDAO.insert(r, sessionFactory);
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
@@ -31,29 +30,25 @@ public class ReservationDAO {
                 tx.rollback();
             }
             e.printStackTrace();
+            throw e;
         }
     }
 
 
-    public void customerReservations(Customer c){
-        // Για το gui μάλλον θέλει άλλη παράμετρο
-        Transaction tx = null;
-        try (Session session = sessionFactory.openSession()){
-            tx = session.beginTransaction();
-            List<Reservation> reservationList = session.createQuery("FROM Reservation r WHERE r.customer.customerId = :id", Reservation.class).
-                    setParameter("id", c.getCustomerId()).
-                    getResultList();
-            tx.commit();
-            reservationList.forEach(System.out::println);
+    public List<Reservation> customerReservations(Integer customerId) {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                    "SELECT r FROM Reservation r LEFT JOIN FETCH r.customer LEFT JOIN FETCH r.table WHERE r.customer.customerId = :id",
+                    Reservation.class
+            ).setParameter("id", customerId).getResultList();
         } catch (Exception e) {
-            if(tx != null && tx.isActive()){
-                tx.rollback();
-            }
             e.printStackTrace();
+            return List.of();
         }
     }
 
-    public void cancelReservation(Integer id){
+
+    public String cancelReservation(Integer id){
         // Για το gui μάλλον θέλει άλλη παράμετρο
         Session session = sessionFactory.openSession();
         Transaction tx = null;
@@ -62,8 +57,8 @@ public class ReservationDAO {
             String outputMessage= session.createQuery("SELECT cancel_a_reservation(:res)", String.class).
                     setParameter("res", id).
                     getSingleResult();
-            System.out.println(outputMessage);
             tx.commit();
+            return outputMessage;
         } catch (Exception e) {
             if(tx != null){
                 tx.rollback();
@@ -74,4 +69,17 @@ public class ReservationDAO {
         }
 
     }
+
+    public List<Reservation> getAllReservations() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery(
+                    "SELECT r FROM Reservation r LEFT JOIN FETCH r.customer LEFT JOIN FETCH r.table",
+                    Reservation.class
+            ).getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return List.of();
+        }
+    }
+
 }

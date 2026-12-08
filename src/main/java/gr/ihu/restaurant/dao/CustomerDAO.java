@@ -5,6 +5,8 @@ import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
 
+import java.util.List;
+
 public class CustomerDAO {
     private final SessionFactory sessionFactory;
 
@@ -13,13 +15,11 @@ public class CustomerDAO {
     }
 
     public void insertCustomer(Customer c){
-        //InsertionDAO.insert(c, sessionFactory);
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
             session.persist(c);
             tx.commit();
-            System.out.println("Customer inserted successfully.");
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
@@ -29,7 +29,7 @@ public class CustomerDAO {
         }
     }
 
-    public void searchCustomer(String cellphone){
+    public Customer searchCustomer(String cellphone){
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
@@ -37,12 +37,45 @@ public class CustomerDAO {
                     setParameter("cellphoneToSearch", cellphone).
                     getSingleResult();
             tx.commit();
-            customer.toString();
+            return customer;
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
             }
             e.printStackTrace();
+            return null;
         }
     }
+
+    public List<Customer> getAllCustomers() {
+        try (Session session = sessionFactory.openSession()) {
+            return session.createQuery("FROM Customer", Customer.class).getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return List.of();
+        }
+
+
+    }
+
+    public boolean deleteCustomer(int customerId) {
+        Transaction tx = null;
+        try (Session session = sessionFactory.openSession()) {
+            tx = session.beginTransaction();
+            Customer c = session.find(Customer.class, customerId);
+            if (c != null) {
+                session.remove(c);
+                tx.commit();
+                return true;
+            }
+            tx.rollback();
+            return false;
+        } catch (Exception e) {
+            if (tx != null && tx.isActive()) tx.rollback();
+            e.printStackTrace();
+            throw e;
+        }
+    }
+
+
 }
