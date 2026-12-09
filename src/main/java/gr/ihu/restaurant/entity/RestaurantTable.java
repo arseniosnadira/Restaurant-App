@@ -16,12 +16,11 @@ public class RestaurantTable {
     private String tableCategory;
     public RestaurantTable() {
     }
-    //oxi pk se con kai methods
-    /*public RestaurantTable(Integer id, Integer tableCapacity, String tableCategory) {
-        tableId = id;
+
+    public RestaurantTable( Integer tableCapacity, String tableCategory) {
         this.tableCapacity = tableCapacity;
         this.tableCategory = tableCategory;
-    }*/
+    }
 
     public void setTableId(Integer tableId) {
         this.tableId = tableId;

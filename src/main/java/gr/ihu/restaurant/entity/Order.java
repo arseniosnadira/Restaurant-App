@@ -25,14 +25,13 @@ public class Order {
 
     public Order() {
     }
-    //xoris total kai timestamp
+
     public Order(Reservation reservation) {
-        //Ισως δεν χρειαζεται full
         this.reservation = reservation;
     }
 
     public void setOrderId(Integer orderId) {
-        this.orderId = orderId; //to idio kai gia total kai timestamp
+        this.orderId = orderId;
     }
 
     public void setReservation(Reservation reservation) {

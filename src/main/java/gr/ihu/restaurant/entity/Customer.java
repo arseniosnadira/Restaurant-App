@@ -19,13 +19,13 @@ public class Customer {
     private String eMail;
 
     public Customer(){}
-    //oxi id
-    /*public Customer(Integer id, String name, String cellphone, String eMail){
+
+    public Customer(Integer id, String name, String cellphone, String eMail){
         customerId = id;
         fullName = name;
         this.cellphone = cellphone;
         this.eMail = eMail;
-    }*/
+    }
     //oxi set id
     public Integer getCustomerId() {
         return customerId;

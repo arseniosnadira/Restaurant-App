@@ -62,13 +62,21 @@ public class MainForm {
     private JLabel amountNumberL;
     private JScrollPane logScroll;
     private JLabel resultL;
+    private JLabel thread1Lablel;
+    private JTextField oNumF2;
+    private JTextField iNumF2;
+    private JTextField aNumF2;
+    private JLabel thread2Label;
+    private JLabel orderNum2;
+    private JLabel itemNum2;
+    private JLabel amountNum2;
     private RestaurantTableDAO rtDAO = new RestaurantTableDAO(HibernateUtil.getSessionFactory());
     private MenuItemDAO menuItemDAO = new MenuItemDAO(HibernateUtil.getSessionFactory());
     private CustomerDAO customerDAO = new CustomerDAO(HibernateUtil.getSessionFactory());
     private ReservationDAO reservationDAO = new ReservationDAO(HibernateUtil.getSessionFactory());
     private OrderDAO orderDAO = new OrderDAO(HibernateUtil.getSessionFactory());
     private OrderItemsDAO orderItemsDAO = new OrderItemsDAO(HibernateUtil.getSessionFactory());
-    private AuditLogDAO auditLogDAO = new AuditLogDAO(HibernateUtil.getSessionFactory());;
+    private AuditLogDAO auditLogDAO = new AuditLogDAO(HibernateUtil.getSessionFactory());
 
 
     public MainForm() {
@@ -223,7 +231,6 @@ public class MainForm {
                     reservationDAO.insertReservation(r);
                     JOptionPane.showMessageDialog(mainPanel, "Η κράτηση καταχωρήθηκε με επιτυχία.");
                     loadReservationsTable(reservationDAO.getAllReservations());
-                    loadTables();
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(mainPanel, "Error: " + "Σφάλμα κατά την καταχώρηση κράτησης", "Error", JOptionPane.ERROR_MESSAGE);
                 }
@@ -255,7 +262,7 @@ public class MainForm {
                     String msg = reservationDAO.cancelReservation(resId);
                     JOptionPane.showMessageDialog(mainPanel, msg != null ? msg : "Διαγράφηκε!");
                     loadReservationsTable(reservationDAO.getAllReservations());
-                    loadTables();
+                    loadOrdersTable(orderDAO.getAllOrders());
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(mainPanel, "Error: " + "Σφάλμα κατά την διαγραφή κράτησης", "Error", JOptionPane.ERROR_MESSAGE);
                 }
@@ -382,8 +389,12 @@ public class MainForm {
                     loadOrdersTable(orderDAO.getAllOrders());
                     loadMenuTable(menuItemDAO.printMenu());
                 } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(mainPanel, "Σφάλμα: " + ex.getMessage(), "Σφάλμα", JOptionPane.ERROR_MESSAGE);
-                }
+                    Throwable cause = ex;
+                    while (cause.getCause() != null) {
+                        cause = cause.getCause();
+                    }
+                    JOptionPane.showMessageDialog(mainPanel, "Σφάλμα: " + cause.getMessage(), "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+            }
             }
         });
 
@@ -394,7 +405,9 @@ public class MainForm {
                 int itemId = Integer.parseInt(itemNumber.getText().trim());
                 int amount = Integer.parseInt(amountNumber.getText().trim());
 
-                int rivalOrderId = (myOrderId == 1) ? 2 : 1;
+                int rivalOrderId = Integer.parseInt(oNumF2.getText().trim());
+                int rivalItemId = Integer.parseInt(iNumF2.getText().trim());
+                int rivalAmount = Integer.parseInt(aNumF2.getText().trim());
 
                 resultL.setText("Εκτέλεση ταυτόχρονων παραγγελιών... Παρακαλώ περιμένετε...");
 
@@ -410,7 +423,7 @@ public class MainForm {
 
 
                 Thread rivalThread = new Thread(new ConcurrencyDemo(
-                        rivalOrderId, itemId, amount, 500
+                        rivalOrderId, rivalItemId, rivalAmount, 500
                 ));
 
                 myThread.start();
@@ -561,53 +574,10 @@ public class MainForm {
             frame.setContentPane(new MainForm().getMainPanel());
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setSize(1050, 700);
-            frame.setLocationRelativeTo(null); // Ανοίγει στο κέντρο της οθόνης
+            frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });
     }
-
-
-
-    /*SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
-        try (Session session = sessionFactory.openSession()) {
-            System.out.println("Connection established!");
-        } catch (Exception e) {
-            System.out.println("Connection failed.");
-        }
-        ReservationDAO demo1 = new ReservationDAO(sessionFactory);
-        demo1.cancelReservation(100);
-        OrderItemsDAO demo2 = new OrderItemsDAO(sessionFactory);
-        demo2.orderItem(1,2, 100);*/
-    //AuditLogDAO logDAO = new AuditLogDAO(sessionFactory);
-    //logDAO.viewTableLog("reservations");
-    //demo.orderItem(1, 4, 1);
-    //demo.orderItem(1, 2, 100);
-    //AuditLogDAO logDAO = new AuditLogDAO(sessionFactory);
-    //logDAO.viewTableLog("orders");
-    //CustomerDAO demo = new CustomerDAO(sessionFactory);
-    //demo.searchCustomer("6987797494");
-        /*ReservationDAO demo = new ReservationDAO(sessionFactory);
-        OrderDAO demo = new OrderDAO(sessionFactory);
-        //RestaurantTableDAO demo = new RestaurantTableDAO(sessionFactory);
-        try (Session session = sessionFactory.openSession()) {
-            //demo.customerReservations(session.find(Customer.class, 5));
-            //demo.reservationOrders(session.find(Reservation.class, 2));
-            demo.cancelReservation(1);
-        } catch (Exception e) {
-            System.out.println("Connection failed.");
-        }*/
-        /*Thread t1 = new Thread(new ConcurrencyDemo(5, 1, 1, 500));
-        Thread t2 = new Thread(new ConcurrencyDemo(6, 1, 1, 2000));
-
-        t1.start();
-        t2.start();
-
-        try {
-            t1.join();
-            t2.join();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }*/
 
     public JPanel getMainPanel() {
         return mainPanel;

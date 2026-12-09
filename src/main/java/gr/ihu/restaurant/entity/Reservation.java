@@ -24,11 +24,10 @@ public class Reservation {
 
     public Reservation() {
     }
-    //oxi timespamp kai to idio kai stis methodous apo katw
+
     public Reservation(Customer customer, RestaurantTable table) {
         this.customer = customer;
         this.table = table;
-        //this.resDatetime = resDatetime;
     }
 
     public Integer getReservationId() {
