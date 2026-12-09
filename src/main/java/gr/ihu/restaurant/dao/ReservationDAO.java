@@ -49,7 +49,6 @@ public class ReservationDAO {
 
 
     public String cancelReservation(Integer id){
-        // Για το gui μάλλον θέλει άλλη παράμετρο
         Session session = sessionFactory.openSession();
         Transaction tx = null;
         try {

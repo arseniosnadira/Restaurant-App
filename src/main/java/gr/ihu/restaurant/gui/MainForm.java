@@ -1,14 +1,10 @@
 package gr.ihu.restaurant.gui;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import gr.ihu.restaurant.dao.CustomerDAO;
-import gr.ihu.restaurant.dao.MenuItemDAO;
-import gr.ihu.restaurant.dao.ReservationDAO;
-import gr.ihu.restaurant.dao.RestaurantTableDAO;
-import gr.ihu.restaurant.entity.Customer;
-import gr.ihu.restaurant.entity.MenuItem;
-import gr.ihu.restaurant.entity.Reservation;
-import gr.ihu.restaurant.entity.RestaurantTable;
+import gr.ihu.restaurant.Threads.ConcurrencyDemo;
+import gr.ihu.restaurant.dao.*;
+import gr.ihu.restaurant.entity.*;
+import gr.ihu.restaurant.log.AuditLog;
 import gr.ihu.restaurant.util.HibernateUtil;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -17,8 +13,10 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainForm {
@@ -34,7 +32,7 @@ public class MainForm {
     private JButton resCancel;
     private JButton ordersInsert;
     private JButton ordersDelete;
-    private JButton ordersRes;
+    private JButton ordersDetails;
     private JButton orderItem;
     private JButton customersSearch;
     private JTextField orderNumber;
@@ -64,12 +62,13 @@ public class MainForm {
     private JLabel amountNumberL;
     private JScrollPane logScroll;
     private JLabel resultL;
-    private RestaurantTableDAO printDAO = new RestaurantTableDAO(HibernateUtil.getSessionFactory());
+    private RestaurantTableDAO rtDAO = new RestaurantTableDAO(HibernateUtil.getSessionFactory());
     private MenuItemDAO menuItemDAO = new MenuItemDAO(HibernateUtil.getSessionFactory());
     private CustomerDAO customerDAO = new CustomerDAO(HibernateUtil.getSessionFactory());
     private ReservationDAO reservationDAO = new ReservationDAO(HibernateUtil.getSessionFactory());
-
-
+    private OrderDAO orderDAO = new OrderDAO(HibernateUtil.getSessionFactory());
+    private OrderItemsDAO orderItemsDAO = new OrderItemsDAO(HibernateUtil.getSessionFactory());
+    private AuditLogDAO auditLogDAO = new AuditLogDAO(HibernateUtil.getSessionFactory());;
 
 
     public MainForm() {
@@ -263,8 +262,186 @@ public class MainForm {
             }
         });
 
+        //Orders Tab
+
+        DefaultTableModel ordersModel = new DefaultTableModel(
+                new String[]{"ID Παραγγελίας", "ID Κράτησης", "Συνολικό Ποσό (€)", "Ημερομηνία & Ώρα"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        ordersTable.setModel(ordersModel);
+        loadOrdersTable(orderDAO.getAllOrders());
+
+
+        ordersInsert.addActionListener(e -> {
+            JTextField resIdField = new JTextField();
+            Object[] fields = {"ID Κράτησης (Reservation ID):", resIdField};
+
+            int option = JOptionPane.showConfirmDialog(mainPanel, fields, "Νέα Παραγγελία", JOptionPane.OK_CANCEL_OPTION);
+            if (option == JOptionPane.OK_OPTION) {
+                try {
+                    Reservation res = new Reservation();
+                    res.setReservationId(Integer.parseInt(resIdField.getText().trim()));
+
+                    Order o = new Order();
+                    o.setReservation(res);
+                    o.setTotal(BigDecimal.ZERO);
+                    o.setResDatetime(new Timestamp(System.currentTimeMillis()));
+
+                    orderDAO.insertOrder(o);
+                    JOptionPane.showMessageDialog(mainPanel, "Η παραγγελία καταχωρήθηκε επιτυχώς!");
+                    loadOrdersTable(orderDAO.getAllOrders());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(mainPanel, "Σφάλμα: " + "Δεν υπάρχει κράτηση με αυτόν τον κωδικό!", "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+
+        ordersDelete.addActionListener(e -> {
+            String input = JOptionPane.showInputDialog(mainPanel, "Εισάγετε το ID της παραγγελίας προς διαγραφή:");
+            if (input != null && !input.trim().isEmpty()) {
+                try {
+                    int orderId = Integer.parseInt(input.trim());
+                    boolean deleted = orderDAO.deleteOrder(orderId);
+                    if (deleted) {
+                        JOptionPane.showMessageDialog(mainPanel, "Η παραγγελία διαγράφηκε επιτυχώς!");
+                        loadOrdersTable(orderDAO.getAllOrders());
+                    } else {
+                        JOptionPane.showMessageDialog(mainPanel, "Δεν βρέθηκε παραγγελία με αυτό το ID!", "Προσοχή", JOptionPane.WARNING_MESSAGE);
+                    }
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(mainPanel, "Σφάλμα: " + ex.getMessage(), "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        ordersDetails.addActionListener(e -> {
+            String input = JOptionPane.showInputDialog(mainPanel, "Εισάγετε το ID της παραγγελίας για προβολή λεπτομερειών:");
+            if (input != null && !input.trim().isEmpty()) {
+                try {
+                    int orderId = Integer.parseInt(input.trim());
+                    List<OrderItems> items = orderDAO.orderDetails(orderId);
+
+                    if (items.isEmpty()) {
+                        JOptionPane.showMessageDialog(mainPanel, "Δεν βρέθηκαν προϊόντα για την παραγγελία #" + orderId + " (ή δεν υπάρχει η παραγγελία).", "Πληροφορία", JOptionPane.INFORMATION_MESSAGE);
+                        return;
+                    }
+
+                    Order order = items.get(0).getOrder();
+                    StringBuilder sb = new StringBuilder();
+                    sb.append("=== ΛΕΠΤΟΜΕΡΕΙΕΣ ΠΑΡΑΓΓΕΛΙΑΣ #").append(order.getOrderId()).append(" ===\n");
+                    sb.append("Ημερομηνία & Ώρα: ").append(order.getOrderDatetime()).append("\n");
+                    sb.append("--------------------------------------------------\n");
+                    sb.append("Προϊόντα Παραγγελίας:\n");
+
+                    for (OrderItems oi : items) {
+                        sb.append(" • ")
+                                .append(oi.getItem().getItem())
+                                .append(" (ID: ").append(oi.getItem().getMenuId()).append(")")
+                                .append("  x").append(oi.getItemQuantity())
+                                .append("  ➔  ").append(oi.getItemSubtotal()).append(" €\n");
+                    }
+
+                    sb.append("--------------------------------------------------\n");
+                    sb.append("ΣΥΝΟΛΙΚΟ ΠΟΣΟ ΠΑΡΑΓΓΕΛΙΑΣ: ").append(order.getTotal()).append(" €");
+
+                    JTextArea textArea = new JTextArea(sb.toString());
+                    textArea.setEditable(false);
+                    JOptionPane.showMessageDialog(mainPanel, new JScrollPane(textArea), "Απόδειξη / Λεπτομέρειες Παραγγελίας", JOptionPane.INFORMATION_MESSAGE);
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(mainPanel, "Σφάλμα: " + ex.getMessage(), "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+
+        orderItem.addActionListener(e -> {
+            JTextField orderIdField = new JTextField();
+            JTextField menuIdField = new JTextField();
+            JTextField amountField = new JTextField();
+            Object[] fields = {
+                    "ID Παραγγελίας (Order ID):", orderIdField,
+                    "ID Προϊόντος Μενού (Menu ID):", menuIdField,
+                    "Ποσότητα:", amountField
+            };
+
+            int option = JOptionPane.showConfirmDialog(mainPanel, fields, "Προσθήκη Προϊόντος σε Παραγγελία", JOptionPane.OK_CANCEL_OPTION);
+            if (option == JOptionPane.OK_OPTION) {
+                try {
+                    int orderId = Integer.parseInt(orderIdField.getText().trim());
+                    int menuId = Integer.parseInt(menuIdField.getText().trim());
+                    int amount = Integer.parseInt(amountField.getText().trim());
+
+                    String msg = orderItemsDAO.orderItem(orderId, menuId, amount);
+                    JOptionPane.showMessageDialog(mainPanel, msg != null ? msg : "Το προϊόν προστέθηκε στην παραγγελία!");
+
+                    loadOrdersTable(orderDAO.getAllOrders());
+                    loadMenuTable(menuItemDAO.printMenu());
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(mainPanel, "Σφάλμα: " + ex.getMessage(), "Σφάλμα", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        });
+
+        //ConcurrencyDemo
+        concurrencyButton.addActionListener(e -> {
+            try {
+                int myOrderId = Integer.parseInt(orderNumber.getText().trim());
+                int itemId = Integer.parseInt(itemNumber.getText().trim());
+                int amount = Integer.parseInt(amountNumber.getText().trim());
+
+                int rivalOrderId = (myOrderId == 1) ? 2 : 1;
+
+                resultL.setText("Εκτέλεση ταυτόχρονων παραγγελιών... Παρακαλώ περιμένετε...");
+
+
+                Thread myThread = new Thread(new ConcurrencyDemo(
+                        myOrderId, itemId, amount, 2000,
+                        msg -> {
+                            resultL.setText(msg);
+                            loadMenuTable(menuItemDAO.printMenu());
+                            loadOrdersTable(orderDAO.getAllOrders());
+                        }
+                ));
+
+
+                Thread rivalThread = new Thread(new ConcurrencyDemo(
+                        rivalOrderId, itemId, amount, 500
+                ));
+
+                myThread.start();
+                rivalThread.start();
+
+            } catch (NumberFormatException ex) {
+                resultL.setText("Σφάλμα: Συμπληρώστε έγκυρους αριθμούς στα πεδία.");
+            }
+        });
+
+        //AuditLog
+        DefaultTableModel logModel = new DefaultTableModel(
+                new String[]{"Log ID", "Πίνακας", "Ενέργεια", "Record ID", "Χρήστης", "Ημερομηνία & Ώρα"}, 0
+        ) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        logTable.setModel(logModel);
+        loadLogsTable();
+
+        navigation.addChangeListener(e -> {
+            if (navigation.getSelectedComponent() == logPage) {
+                loadLogsTable();
+            }
+        });
+
 
     }
+
 
 
 
@@ -272,7 +449,7 @@ public class MainForm {
         DefaultTableModel model = (DefaultTableModel) restaurantTablesTable.getModel();
         model.setRowCount(0);
 
-        List<RestaurantTable> tables = printDAO.printTables();
+        List<RestaurantTable> tables = rtDAO.printTables();
         for (RestaurantTable t : tables) {
             model.addRow(new Object[]{
                     t.getTableId(),
@@ -326,6 +503,42 @@ public class MainForm {
             });
         }
     }
+
+    private void loadOrdersTable(List<Order> orders) {
+        DefaultTableModel model = (DefaultTableModel) ordersTable.getModel();
+        model.setRowCount(0);
+
+        for (Order o : orders) {
+            model.addRow(new Object[]{
+                    o.getOrderId(),
+                    o.getReservation() != null ? o.getReservation().getReservationId() : "",
+                    o.getTotal(),
+                    o.getOrderDatetime()
+            });
+        }
+    }
+
+    private void loadLogsTable() {
+        DefaultTableModel model = (DefaultTableModel) logTable.getModel();
+        model.setRowCount(0);
+
+        List<AuditLog> allLogs = new ArrayList<>();
+        allLogs.addAll(auditLogDAO.viewTableLog("reservations"));
+        allLogs.addAll(auditLogDAO.viewTableLog("orders"));
+
+        for (AuditLog log : allLogs) {
+            model.addRow(new Object[]{
+                    log.getLogId(),
+                    log.getTableName(),
+                    log.getAction(),
+                    log.getRecordId(),
+                    log.getUser(),
+                    log.getChangeTime(),
+            });
+        }
+    }
+
+
 
 
 

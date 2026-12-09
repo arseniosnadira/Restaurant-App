@@ -11,17 +11,18 @@ public class OrderItemsDAO {
         this.sessionFctory = sessionFctory;
     }
 
-    public void orderItem (Integer orderId, Integer menuItemId, Integer amount){
+    public String orderItem (Integer orderId, Integer menuItemId, Integer amount){
         Session session = sessionFctory.openSession();
         Transaction tx = null;
         try {
+            tx = session.beginTransaction();
             String outputMessage = session.createQuery("SELECT order_an_item(:orderId, :itemId, :amount)", String.class).
                     setParameter("orderId", orderId).
                     setParameter("itemId", menuItemId).
                     setParameter("amount", amount).
                     getSingleResult();
-            System.out.println(outputMessage);
             tx.commit();
+            return outputMessage;
         } catch (Exception e) {
             if (tx != null){
                 tx.rollback();

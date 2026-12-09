@@ -27,7 +27,7 @@ public class MenuItem {
     public MenuItem() {
     }
 
-    //den xreiazetai full mallon
+
     public MenuItem(Integer menuId, String item, String itemCategory, BigDecimal price, Integer stock) {
         this.menuId = menuId;
         this.item = item;
@@ -36,7 +36,7 @@ public class MenuItem {
         this.stock = stock;
     }
 
-    //oute sets
+
     public Integer getMenuId() {
         return menuId;
     }

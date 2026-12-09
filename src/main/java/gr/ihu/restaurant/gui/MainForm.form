@@ -218,12 +218,12 @@
                   <text value="Διαγραφή"/>
                 </properties>
               </component>
-              <component id="16203" class="javax.swing.JButton" binding="ordersRes">
+              <component id="16203" class="javax.swing.JButton" binding="ordersDetails">
                 <constraints>
                   <grid row="1" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="0" fill="1" indent="0" use-parent-layout="false"/>
                 </constraints>
                 <properties>
-                  <text value="Αναζήτηση ανά κράτηση"/>
+                  <text value="Λεπτομέριες παραγγελίας"/>
                 </properties>
               </component>
               <component id="fb4ea" class="javax.swing.JButton" binding="orderItem">

@@ -14,7 +14,7 @@ public class AuditLogDAO {
         this.sessionFactory = sessionFactory;
     }
 
-    public void viewTableLog(String tableName){
+    public List<AuditLog> viewTableLog(String tableName){
         Transaction tx = null;
         try (Session session = sessionFactory.openSession()){
             tx = session.beginTransaction();
@@ -22,12 +22,13 @@ public class AuditLogDAO {
                     setParameter("tableName", tableName).
                     getResultList();
             tx.commit();
-            logs.forEach(System.out::println);
+            return logs;
         } catch (Exception e) {
             if(tx != null && tx.isActive()){
                 tx.rollback();
             }
             e.printStackTrace();
+            return List.of();
         }
     }
 }
